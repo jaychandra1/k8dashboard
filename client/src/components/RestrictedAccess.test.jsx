@@ -447,12 +447,16 @@ describe('the Namespaces page', () => {
     expect(access.remove).toHaveBeenCalledWith('qaenv');
   });
 
-  it('an ordinary cluster: the plain list, nothing to add or remove', async () => {
+  it('an ordinary cluster: the plain list, no "add your namespace" and nothing to take off a list', async () => {
     getJson.mockResolvedValue({ namespaces: ['default'], details: [{ name: 'default', status: 'Active', createdAt: '2024-01-01T00:00:00Z', labels: {} }] });
     within$(accessWith(['default'], { restricted: false }), <Namespaces onNavigate={{ toNamespace: () => {} }} />);
     expect(await screen.findByText('default', {}, SLOW)).toBeInTheDocument();
     expect(screen.queryByText(RESTRICTED_HINT)).toBeNull();
-    expect(screen.queryByRole('button', { name: 'Actions for default' })).toBeNull();
+    expect(screen.queryByRole('textbox', { name: 'Namespace name' })).toBeNull();
+    const user = userEvent.setup();
+    await user.click(screen.getByRole('button', { name: 'Actions for default' }));
+    expect(await screen.findByRole('menuitem', { name: 'View pods' })).toBeInTheDocument();
+    expect(screen.queryByRole('menuitem', { name: 'Remove from my namespaces' })).toBeNull();
   });
 });
 

@@ -86,6 +86,8 @@ export default function AccessControl({ refreshSignal = 0, onNavigate }) {
 
   return (
     <div className="resource-viewer">
+      {/* The list with its details drawer; the YAML dock spans the width below. */}
+      <div className="rv-main">
       <div ref={tabsRef} className="resource-tabs" role="tablist" aria-label="Access control kinds">
         {TABS.map((t, idx) => (
           <button
@@ -149,19 +151,6 @@ export default function AccessControl({ refreshSignal = 0, onNavigate }) {
         )}
       </div>
 
-      {yamlTarget && (
-        <BottomPanel besideDrawer={!!selected}>
-          <div className="bottom-panel-tabs" role="tablist" aria-label="Open panels">
-            <button type="button" role="tab" aria-selected="true" className="bottom-tab active"><Icon name="configuration" size={15} /> YAML · {yamlTarget.name}</button>
-            <PanelFullscreenToggle label="YAML" />
-            <Button variant="ghost" size="sm" iconOnly icon="close" ariaLabel={`Close YAML for ${yamlTarget.name}`} className="bottom-panel-toggle" onClick={() => setYamlTarget(null)} />
-          </div>
-          <div className="bottom-panel-content" role="tabpanel">
-            <YamlViewer namespace={yamlTarget.namespace} kind={yamlTarget.resourceType} name={yamlTarget.name} onClose={() => setYamlTarget(null)} onApplied={refetch} />
-          </div>
-        </BottomPanel>
-      )}
-
       {selected && (
         <ResourceDrawer
           resource={selected}
@@ -172,6 +161,20 @@ export default function AccessControl({ refreshSignal = 0, onNavigate }) {
           onNavigate={onNavigate}
           refreshSignal={refreshSignal}
         />
+      )}
+      </div>
+
+      {yamlTarget && (
+        <BottomPanel>
+          <div className="bottom-panel-tabs" role="tablist" aria-label="Open panels">
+            <button type="button" role="tab" aria-selected="true" className="bottom-tab active"><Icon name="configuration" size={15} /> YAML · {yamlTarget.name}</button>
+            <PanelFullscreenToggle label="YAML" />
+            <Button variant="ghost" size="sm" iconOnly icon="close" ariaLabel={`Close YAML for ${yamlTarget.name}`} className="bottom-panel-toggle" onClick={() => setYamlTarget(null)} />
+          </div>
+          <div className="bottom-panel-content" role="tabpanel">
+            <YamlViewer namespace={yamlTarget.namespace} kind={yamlTarget.resourceType} name={yamlTarget.name} onClose={() => setYamlTarget(null)} onApplied={refetch} />
+          </div>
+        </BottomPanel>
       )}
     </div>
   );

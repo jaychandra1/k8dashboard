@@ -37,14 +37,12 @@ afterEach(() => {
 });
 
 describe('AWS sign-in in the browser', () => {
-  it("opens K8Board's own sign-in page (which opens AWS in a window that can close), and says what to do there", async () => {
+  it("opens K8Board's own sign-in page (which opens AWS in a window that can close)", async () => {
     postJson.mockResolvedValueOnce(waiting());
     const { user } = await start();
     expect(await screen.findByText('Finish signing in in your browser')).toBeInTheDocument();
     expect(window.open).toHaveBeenCalledTimes(1);
     expect(window.open).toHaveBeenCalledWith(PAGE, '_blank', 'noopener,noreferrer');
-    expect(screen.getByText('Continue to AWS')).toBeInTheDocument();
-    expect(screen.getByText(/The browser windows close by\s+themselves/)).toBeInTheDocument();
     await user.click(screen.getByRole('button', { name: 'Open sign-in page again' }));
     expect(window.open).toHaveBeenCalledTimes(2);
     expect(window.open).toHaveBeenLastCalledWith(PAGE, '_blank', 'noopener,noreferrer');

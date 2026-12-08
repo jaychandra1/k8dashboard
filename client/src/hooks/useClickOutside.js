@@ -19,14 +19,18 @@ const IGNORE = [
  * @param {React.RefObject} ref      ref on the panel's root element
  * @param {() => void}      onClose  called on an outside click
  * @param {boolean}         enabled  only listen while the panel is open
+ * @param {string}          [also]   a selector for more places that don't count
+ *                                   as outside (the details drawer names the
+ *                                   dock: working in the logs keeps it open)
  */
-export default function useClickOutside(ref, onClose, enabled = true) {
+export default function useClickOutside(ref, onClose, enabled = true, also = '') {
   useEffect(() => {
     if (!enabled) return undefined;
     const handler = (e) => {
       const el = ref.current;
       if (!el || el.contains(e.target)) return;
       if (e.target.closest && e.target.closest(IGNORE)) return;
+      if (also && e.target.closest && e.target.closest(also)) return;
       onClose();
     };
     // Defer attaching so the very click that opened the panel (which lands
@@ -36,7 +40,7 @@ export default function useClickOutside(ref, onClose, enabled = true) {
       clearTimeout(id);
       document.removeEventListener('mousedown', handler);
     };
-  }, [ref, onClose, enabled]);
+  }, [ref, onClose, enabled, also]);
 }
 
 export { useClickOutside };

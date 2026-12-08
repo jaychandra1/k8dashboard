@@ -1,6 +1,28 @@
 {
   "releases": [
     {
+      "version": "2.0.1",
+      "date": "2026-12-08",
+      "highlights": [
+        {
+          "title": "Logs, terminal and YAML get the full width",
+          "text": "They open in a panel that spans the bottom of the page, with the details drawer above it, instead of being squeezed beside the drawer. Drag the panel’s top edge to resize it; the height is remembered."
+        },
+        {
+          "title": "Events, right where you are",
+          "text": "The bell in a pod’s or workload’s details opens its recent events as a tab next to its logs, so you don’t have to leave the page to see what happened."
+        },
+        {
+          "title": "Create and delete namespaces",
+          "text": "The Namespaces page has a Create button, and each namespace’s menu has Delete, which asks twice and has you type the name before anything is removed."
+        },
+        {
+          "title": "A slimmer Events page",
+          "text": "The title and all the filters now share one row, leaving more room for the events themselves."
+        }
+      ]
+    },
+    {
       "version": "2.0.0",
       "date": "2026-11-26",
       "highlights": [

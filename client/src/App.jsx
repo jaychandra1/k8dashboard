@@ -324,6 +324,10 @@ function App() {
     toPods: (namespace, nameFilter) => {
       navigate('pod', [], { ns: nsToQuery(namespace ? [namespace] : [ALL]), q: nameFilter || undefined });
     },
+    // The Events page for a namespace, or for one workload ("Deployment/web") in it.
+    toEvents: (namespace, workload) => {
+      navigate('events', [], { ns: nsToQuery(namespace ? [namespace] : [ALL]), workload: (namespace && workload) || undefined });
+    },
   }), [navigate]);
 
   // ---- overlays -----------------------------------------------------------

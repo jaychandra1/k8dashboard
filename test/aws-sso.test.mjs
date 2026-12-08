@@ -140,7 +140,7 @@ describe('PKCE, authorize URL and the loopback callback', () => {
     cb.close();
     const done = await get(cb.redirectUri.replace('/oauth/callback', '/oauth/complete'));
     assert.equal(done.status, 200);
-    assert.match(done.body, /signed in to AWS/);
+    assert.match(done.body, /Signed in to AWS/);
     assert.doesNotMatch(done.body, /the-code/);
     assert.match(done.headers['content-security-policy'], /default-src 'none'/);
     await new Promise((r) => setTimeout(r, 50));
@@ -156,7 +156,7 @@ describe('PKCE, authorize URL and the loopback callback', () => {
     assert.equal(ok.split('<script>').length - 1, 1);
     assert.ok(ok.includes(`<script>${CLOSE_SCRIPT}</script>`));
     // The text promises nothing a browser may refuse (a tab that went through AWS's pages stays).
-    assert.match(ok, /You can close this window if it stays open\./);
+    assert.match(ok, /Close this window if it remains open\./);
     // A failed sign-in closes the small window too; where it can't, the reason is on the page.
     const failed = resultPage(false, 'User denied');
     assert.ok(failed.includes(`<script>${CLOSE_SCRIPT}</script>`));
@@ -192,7 +192,7 @@ describe('PKCE, authorize URL and the loopback callback', () => {
     );
     assert.equal(redirect.status, 303);
     const page = await get(denied.redirectUri.replace('/oauth/callback', '/oauth/complete'));
-    assert.match(page.body, /didn’t finish/);
+    assert.match(page.body, /did not complete/);
     assert.match(page.body, /User denied/);
     await assert.rejects(denied.result, (e) => e.code === 'denied');
     const slow = await startCallbackServer({ state: 's2', timeoutMs: 50 });
@@ -288,7 +288,7 @@ describe('the sign-in page (nothing is left open in the browser)', () => {
     cb.close(); // the app has its code: the pages still get theirs
     // The small window lands on the result page…
     const done = await get(`http://127.0.0.1:${cb.port}/oauth/complete`);
-    assert.match(done.body, /signed in to AWS/);
+    assert.match(done.body, /Signed in to AWS/);
     // …and the sign-in page has not asked yet: still listening.
     await new Promise((r) => setTimeout(r, 60));
     assert.deepEqual((await getJson(statusOf(cb))).json, { status: 'done' });

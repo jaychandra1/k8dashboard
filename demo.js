@@ -1559,6 +1559,11 @@ function argoAppDetail(nsp, name) {
 // ---- mutations ----
 function deleteResource(nsp, kind, name) {
   const k = canonKind(kind);
+  if (String(k).toLowerCase() === 'namespace') {
+    cluster.nsMeta = cluster.nsMeta.filter((x) => x.metadata.name !== name);
+    delete cluster.ns[name];
+    return { success: true, message: `namespace "${name}" deleted` };
+  }
   if (k === 'PersistentVolume') { cluster.storage.pvs = cluster.storage.pvs.filter((x) => x.metadata.name !== name); return { success: true, message: `${name} deleted` }; }
   if (k === 'StorageClass') { cluster.storage.storageClasses = cluster.storage.storageClasses.filter((x) => x.metadata.name !== name); return { success: true, message: `${name} deleted` }; }
   if (k === 'ClusterRole') { cluster.clusterRoles = cluster.clusterRoles.filter((x) => x.metadata.name !== name); return { success: true, message: `${name} deleted` }; }
@@ -1617,6 +1622,12 @@ function applyYaml(text) {
   for (const doc of docs) {
     if (!doc.kind || !doc.metadata?.name) continue;
     const k = canonKind(doc.kind);
+    if (String(k).toLowerCase() === 'namespace') {
+      const created = !cluster.ns[doc.metadata.name];
+      if (created) registerNamespace(doc.metadata.name, doc.metadata.labels || {}, 0);
+      names.push(`namespace/${doc.metadata.name} ${created ? 'created' : 'unchanged'}`);
+      continue;
+    }
     const nsp = doc.metadata.namespace || 'default';
     const existing = findResource(nsp, k, doc.metadata.name);
     if (existing) {

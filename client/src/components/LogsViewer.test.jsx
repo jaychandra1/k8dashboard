@@ -93,7 +93,7 @@ describe('LogsViewer', () => {
     }
   });
 
-  it('inside a bottom panel, full screen takes the whole panel so the other tabs stay reachable (beside an open drawer)', async () => {
+  it('inside a bottom panel, full screen takes the whole panel so the other tabs stay reachable', async () => {
     const user = userEvent.setup();
     const main = document.createElement('main');
     main.id = 'main';
@@ -101,7 +101,7 @@ describe('LogsViewer', () => {
     document.body.appendChild(main);
     try {
       const { container } = render(
-        <BottomPanel besideDrawer>
+        <BottomPanel>
           <div className="bottom-panel-tabs" role="tablist" aria-label="Open panels">
             <button type="button" role="tab" aria-selected="false">web-0</button>
             <button type="button" role="tab" aria-selected="true">web-1</button>
@@ -115,8 +115,8 @@ describe('LogsViewer', () => {
       await screen.findByText(/hello world/);
       const panel = container.querySelector('.bottom-panel');
       const viewer = container.querySelector('.logs-viewer');
-      // A details drawer is open: the panel ends at its edge (CSS) instead of under it.
-      expect(panel).toHaveClass('beside-drawer');
+      // The dock spans the page: it is never squeezed beside a details drawer.
+      expect(panel).not.toHaveClass('beside-drawer');
       // In the panel the logs toolbar has no full-screen / close of its own
       // (the tab strip has them); the strip's button maximizes the panel.
       expect(screen.queryByRole('button', { name: 'Show logs full screen' })).toBeNull();
@@ -128,7 +128,7 @@ describe('LogsViewer', () => {
       expect(panel.style.getPropertyValue('--fs-width')).toBe('1200px');
       expect(viewer).not.toHaveClass('is-fullscreen');
       expect(viewer.getAttribute('style')).toBeNull();
-      // The tab strip (first) is still there, with both tabs.
+      // The tab strip (first; full screen has no resize handle) is still there, with both tabs.
       expect(panel.firstElementChild).toHaveClass('bottom-panel-tabs');
       expect(screen.getAllByRole('tab')).toHaveLength(2);
       // The strip's button minimizes.

@@ -22,9 +22,8 @@ import useTabStripScroll from '../hooks/useTabStripScroll';
 import { getJson, postJson, del, p, errorMessage } from '../lib/api';
 import { byKey, labelFor, isClusterScoped, pluralKey } from '../lib/kinds';
 import { useNamespaceAccess, AddNamespaceForm, RESTRICTED_HINT } from './shell/NamespaceAccess';
-import { eventsLink, navigateVia } from './resources/links';
 
-// Kinds whose events (with those of what they own) the Events page can show.
+// Kinds whose events (with those of what they own) can be shown for one object.
 const EVENT_SCOPED = new Set(['pod', 'deployment', 'statefulSet', 'daemonSet', 'job', 'cronJob']);
 import { pluralize } from '../lib/format';
 import { askLabel, aiToolIcon } from '../aiConfig';
@@ -43,6 +42,7 @@ const TAB_META = {
   logs: { icon: 'logs', label: 'Logs' },
   terminal: { icon: 'terminal', label: 'Terminal' },
   configuration: { icon: 'configuration', label: 'YAML' },
+  events: { icon: 'events', label: 'Events' },
 };
 
 // Types shown as tabs at the top of the workloads viewer (Config/Network/etc.
@@ -160,6 +160,8 @@ export default function ResourceViewer({
   const openLogs = useCallback((res, container) => (onOpenLogs ? onOpenLogs(container ? { ...res, container } : res) : openTab('logs', res, container)), [onOpenLogs, openTab]);
   const openTerminal = (res) => (onOpenTerminal ? onOpenTerminal(res) : openTab('terminal', res));
   const openYaml = (res) => (onOpenYaml ? onOpenYaml(res) : openTab('configuration', res));
+  // One object's events (and those of what it owns), beside its logs and YAML.
+  const openEvents = (res) => openTab('events', res);
 
   // Parent refresh after a mutation (new contract: onAction(result); legacy: onRefresh()).
   const requestRefresh = (result) => { onAction?.(result); onRefresh?.(); };
@@ -205,8 +207,8 @@ export default function ResourceViewer({
     } else if (LOGGABLE.has(resourceType)) {
       items.push({ icon: 'logs', label: 'Logs', onSelect: () => openLogs(res) });
     }
-    if (EVENT_SCOPED.has(resourceType) && res.namespace && onNavigate) {
-      items.push({ icon: 'events', label: 'View events', onSelect: () => navigateVia(onNavigate, eventsLink(res.namespace, byKey[resourceType].apiKind, res.name)) });
+    if (EVENT_SCOPED.has(resourceType) && res.namespace) {
+      items.push({ icon: 'events', label: 'View events', onSelect: () => openEvents(res) });
     }
     items.push({ icon: 'configuration', label: 'Edit YAML', onSelect: () => openYaml(res) });
     if (SCALABLE.has(resourceType)) items.push({ icon: 'scale', label: 'Scale…', onSelect: () => openScale(res) });
@@ -324,6 +326,10 @@ export default function ResourceViewer({
 
   return (
     <div className="resource-viewer">
+      {/* The list and, over its right side, the details drawer. The dock
+          (logs, terminal, YAML, events) spans the full width underneath, so
+          the drawer ends where the dock begins. */}
+      <div className="rv-main">
       {isTabbed && (
         <div ref={tabsRef} className="resource-tabs" role="tablist" aria-label="Resource types">
           {TAB_KEYS.map((key, idx) => {
@@ -419,8 +425,27 @@ export default function ResourceViewer({
         )}
       </div>
 
+      {selectedResource && (
+        <ResourceDrawer
+          resource={selectedResource}
+          namespace={namespace}
+          resourceType={resourceType}
+          onClose={() => onSelectResource?.(null)}
+          onOpenLogs={(r) => openLogs(r)}
+          onOpenTerminal={(r) => openTerminal(r)}
+          onOpenYaml={(r) => openYaml(r)}
+          onOpenEvents={EVENT_SCOPED.has(resourceType) ? (r) => openEvents(r) : undefined}
+          onDelete={(r) => openDelete(r)}
+          onScale={SCALABLE.has(resourceType) ? (r) => openScale(r) : undefined}
+          onRestart={RESTARTABLE.has(resourceType) ? (r) => openRestart(r) : undefined}
+          onNavigate={onNavigate}
+          refreshSignal={refreshSignal}
+        />
+      )}
+      </div>
+
       {tabs.length > 0 && (
-        <BottomPanel besideDrawer={!!selectedResource}>
+        <BottomPanel>
           <div className="bottom-panel-tabs" role="tablist" aria-label="Open panels">
             {tabs.map((t) => {
               const meta = TAB_META[t.type];
@@ -480,27 +505,17 @@ export default function ResourceViewer({
                     onApplied={() => requestRefresh({ type: 'apply', resourceType: t.resourceType, resource: t.resource, ok: true })}
                   />
                 )}
+                {t.type === 'events' && (
+                  <Events
+                    scope={{ namespace: t.resource.namespace, kind: byKey[t.resourceType]?.apiKind || 'Pod', name: t.resource.name }}
+                    onNavigate={onNavigate}
+                    refreshSignal={refreshSignal}
+                  />
+                )}
               </div>
             ))}
           </div>
         </BottomPanel>
-      )}
-
-      {selectedResource && (
-        <ResourceDrawer
-          resource={selectedResource}
-          namespace={namespace}
-          resourceType={resourceType}
-          onClose={() => onSelectResource?.(null)}
-          onOpenLogs={(r) => openLogs(r)}
-          onOpenTerminal={(r) => openTerminal(r)}
-          onOpenYaml={(r) => openYaml(r)}
-          onDelete={(r) => openDelete(r)}
-          onScale={SCALABLE.has(resourceType) ? (r) => openScale(r) : undefined}
-          onRestart={RESTARTABLE.has(resourceType) ? (r) => openRestart(r) : undefined}
-          onNavigate={onNavigate}
-          refreshSignal={refreshSignal}
-        />
       )}
 
       {createOpen && (

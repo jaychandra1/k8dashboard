@@ -21,7 +21,7 @@ import { ALL, nsToQuery } from './routes';
  *   Cluster (Dashboard) { configStatus, context, refreshSignal, onSummaryLoaded(contextName), onOpen(viewKey) — all namespaces,
  *                         onOpenNamespace(names) — the Pods of those namespaces (a user with access to part of the cluster) }
  *   Nodes               { focusNode, onFocusHandled, onNavigate, refreshSignal }
- *   Namespaces          { onNavigate, refreshSignal }
+ *   Namespaces          { onNavigate, refreshSignal, onRefresh — after a namespace was created or deleted (the pickers list them too) }
  *   Topology            { namespaces, selectedNamespaces, onNavigate, refreshSignal }
  *   Helm                { namespaces, selectedNamespaces, onNavigate, refreshSignal }
  *   CustomResourceDetail{ selection, onSelect, refreshSignal }
@@ -62,7 +62,7 @@ export default function ViewOutlet({
     case 'nodes':
       return <Nodes focusNode={focusNode} onFocusHandled={onFocusHandled} onNavigate={nav} refreshSignal={refreshSignal} />;
     case 'namespaces':
-      return <Namespaces onNavigate={nav} refreshSignal={refreshSignal} />;
+      return <Namespaces onNavigate={nav} refreshSignal={refreshSignal} onRefresh={onRefresh} />;
     case 'topology':
       return <Topology namespaces={namespaces} selectedNamespaces={selectedNamespaces} onNavigate={nav} refreshSignal={refreshSignal} />;
     case 'helm':

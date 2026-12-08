@@ -51,6 +51,24 @@ describe('Events filters', () => {
     expect(onFiltersChange).toHaveBeenLastCalledWith({ type: undefined, q: undefined, workload: undefined });
   });
 
+  it('the page header is one row: title and count, then every filter, then a small refresh', async () => {
+    mockApi();
+    render(<Events namespace="shop" selectedNamespaces={['shop']} namespaces={['shop', 'ops']} onNamespaceChange={() => {}} onFiltersChange={() => {}} />);
+    await screen.findByText('event 0');
+    const header = screen.getByRole('heading', { name: /Cluster Events/ }).closest('.events-toolbar');
+    const filters = screen.getByRole('group', { name: 'Filter events' });
+    // The filters are in the header, not in a row of their own under it.
+    expect(header).toContainElement(filters);
+    expect(header).toContainElement(screen.getByRole('button', { name: 'Refresh events' }));
+    expect(filters).toContainElement(screen.getByRole('combobox'));
+    expect(filters).toContainElement(screen.getByRole('searchbox', { name: 'Search events' }));
+    expect(filters).toContainElement(screen.getByRole('button', { name: /Warnings/ }));
+    expect(header.nextElementSibling).toHaveClass('events-content');
+    // No filter set: nothing to clear, no chip row.
+    expect(screen.queryByRole('button', { name: 'Clear filters' })).toBeNull();
+    expect(document.querySelector('.events-scope-row')).toBeNull();
+  });
+
   it('a workload filter needs one namespace; with "all" the picker is disabled and no workload is sent', async () => {
     mockApi();
     render(<Events namespace="all" workload="Deployment/web" onFiltersChange={() => {}} />);
@@ -69,6 +87,19 @@ describe('Events filters', () => {
     await waitFor(() => expect(getJson).toHaveBeenCalledWith('/api/events/shop', expect.objectContaining({ params: expect.objectContaining({ page: 2 }) })));
     await waitFor(() => expect(screen.queryByText(/Showing/)).toBeNull());
     expect(screen.getByText('150 events')).toBeInTheDocument();
+  });
+
+  it('in the dock (one object): that pod\'s events only, no object or namespace column, and a plain "none" when quiet', async () => {
+    mockApi({ total: 0, unfiltered: 30 });
+    render(<Events scope={{ namespace: 'shop', kind: 'Pod', name: 'web-1' }} />);
+    expect(await screen.findByText('No recent events')).toBeInTheDocument();
+    expect(screen.getByText(/Nothing has happened to Pod web-1 lately/)).toBeInTheDocument();
+    expect(getJson).toHaveBeenCalledWith('/api/events/shop', expect.objectContaining({ params: expect.objectContaining({ workload: 'Pod/web-1' }) }));
+    // The namespace's workloads are for the page's picker: not asked for here.
+    expect(getJson.mock.calls.some(([u]) => u.startsWith('/api/resources/'))).toBe(false);
+    expect(screen.getAllByRole('columnheader').map((h) => h.textContent.trim())).toEqual(['Type', 'Reason', 'Message', 'Count', 'Age']);
+    expect(screen.queryByRole('combobox')).toBeNull();
+    expect(screen.getByText('0 events')).toBeInTheDocument();
   });
 
   it('local filters when uncontrolled (the workloads view tab): Warnings refetches with type=Warning', async () => {

@@ -1571,13 +1571,42 @@ span.xlink.resource-name-cell { color: var(--accent); }
 /* ============================================================
    Bottom panel
    ============================================================ */
+/* The dock: full width under the page; its top edge resizes it (ui/BottomPanel.jsx). */
 .bottom-panel {
+  position: relative;
+  flex: none;
   border-top: 1px solid var(--border);
   background: var(--bg-surface);
   display: flex;
   flex-direction: column;
   height: 42%;
+  min-height: 160px;
+  max-height: calc(100% - 150px);
   box-shadow: 0 -6px 20px rgba(0, 0, 0, 0.25);
+  z-index: 1;
+}
+.bottom-panel-resize {
+  position: absolute; top: -4px; left: 0; right: 0; height: 8px;
+  cursor: row-resize; touch-action: none; z-index: 3;
+}
+.bottom-panel-resize::after {
+  content: ''; position: absolute; left: 0; right: 0; top: 3px; height: 2px;
+  background: var(--accent); opacity: 0; transition: opacity 0.12s;
+}
+.bottom-panel-resize:hover::after,
+.bottom-panel-resize:focus-visible::after,
+.bottom-panel.is-resizing > .bottom-panel-resize::after { opacity: 1; }
+.bottom-panel-resize:focus-visible { outline: none; }
+.bottom-panel.is-resizing { user-select: none; -webkit-user-select: none; }
+body:has(.bottom-panel.is-resizing) { cursor: row-resize; user-select: none; -webkit-user-select: none; }
+.bottom-panel.is-fullscreen { min-height: 0; max-height: none; }
+
+/* The page above the dock: the list and, over its right side, the details
+   drawer. The drawer is positioned in this box, so it ends where the dock
+   begins instead of covering it (or being covered). */
+.rv-main {
+  flex: 1; min-height: 0; position: relative; overflow: hidden;
+  display: flex; flex-direction: column;
 }
 .bottom-panel.minimized { height: 40px; }
 
@@ -1752,16 +1781,9 @@ span.xlink.resource-name-cell { color: var(--accent); }
 }
 /* Tab strip: [full screen] [close] side by side at the right end. */
 .bottom-panel-toggle + .bottom-panel-toggle { margin-left: 0; }
-/* With the details drawer open (same width rule as .resource-drawer), the
-   panel stops at the drawer's edge instead of hiding its tabs and buttons
-   underneath it — also when maximized. At 1024px and below the drawer is
-   full width and simply covers the page. */
-.bottom-panel.beside-drawer { margin-right: min(460px, 100%); }
-.bottom-panel.is-fullscreen.beside-drawer { margin-right: 0; width: calc(var(--fs-width, 100%) - min(460px, var(--fs-width, 100%))); }
-@media (max-width: 1024px) {
-  .bottom-panel.beside-drawer { margin-right: 0; }
-  .bottom-panel.is-fullscreen.beside-drawer { width: var(--fs-width, auto); }
-}
+/* Full screen is the dock alone: the details drawer (a layer above) steps
+   aside until the dock is back to its place. */
+.resource-viewer:has(> .bottom-panel.is-fullscreen) .resource-drawer { visibility: hidden; }
 .logs-toolbar {
   display: flex; align-items: center; gap: 6px;
   padding: 7px 10px; flex: none;
@@ -2335,7 +2357,7 @@ span.xlink.resource-name-cell { color: var(--accent); }
 /* Wide windows: the list makes room for the details panel instead of running
    under it, so the toolbar (namespace filter, search, Create) stays visible. */
 @media (min-width: 1280px) {
-  .resource-viewer:has(> .resource-drawer) > :is(.resource-tabs, .resource-header, .resource-table-wrapper) { margin-right: 460px; }
+  :is(.resource-viewer, .rv-main):has(> .resource-drawer) > :is(.resource-tabs, .resource-header, .partial-banner, .ns-restricted-bar, .resource-table-wrapper) { margin-right: 460px; }
 }
 @keyframes drawer-in {
   /* slide only — no opacity, so a throttled/paused animation never leaves the
@@ -4351,12 +4373,36 @@ button.sec-tr.row.sel { background: var(--accent-tint); }
 .dashboard-header h1 { display: flex; align-items: center; gap: 10px; font-size: 1.0625rem; font-weight: 650; color: var(--text); }
 .dashboard-header h1 .icon { color: var(--accent); }
 .chart-card-title h2 { font-size: 0.8125rem; font-weight: 650; color: var(--text); }
-.events-toolbar { gap: 12px; flex-wrap: wrap; }
-/* Events filters: namespace, workload, All / Warnings, search. */
-.events-filters { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; padding: 12px 22px; border-bottom: 1px solid var(--border); background: var(--bg-surface); }
-.events-filters .namespace-multi-select { min-width: 180px; }
+/* The Events page header: the title with its count, then every filter
+   (namespace, workload, All / Warnings, search), in one row as tall as the
+   other list headers. A window too narrow for that puts the filters on a
+   second line, as a block under the title. */
+.events-container { container-type: inline-size; }
+.events-toolbar { gap: 10px 14px; flex-wrap: wrap; justify-content: flex-start; padding-top: 12px; padding-bottom: 12px; }
+.events-filters { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 8px; margin-left: auto; min-width: 0; }
+.events-filters .namespace-multi-select { min-width: 170px; }
+.events-filters .ui-select { min-width: 170px; max-width: 220px; }
 .events-workload { display: inline-flex; }
-.events-search { width: 260px; }
+.events-search { flex: 1 1 150px; min-width: 150px; max-width: 240px; }
+.events-refresh { flex: none; }
+.events-scope-row { display: flex; align-items: center; gap: 10px; padding: 8px 22px; border-bottom: 1px solid var(--border); background: var(--bg-surface); }
+@container (max-width: 1000px) {
+  .events-filters { order: 3; flex: 1 1 100%; justify-content: flex-start; margin-left: 0; }
+  .events-toolbar .events-refresh { margin-left: auto; }
+}
+/* One object's events in the dock (Events.jsx, `scope`). */
+.events-panel { display: flex; flex-direction: column; height: 100%; min-height: 0; }
+.events-panel-toolbar {
+  display: flex; align-items: center; gap: 8px; flex: none;
+  padding: 7px 10px; border-bottom: 1px solid var(--border); background: var(--bg-surface);
+}
+.events-panel-title { display: inline-flex; align-items: center; gap: 7px; min-width: 0; font-size: 0.7813rem; color: var(--text); }
+.events-panel-title b { font-weight: 650; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.events-panel-title .icon { color: var(--accent); flex-shrink: 0; }
+.events-panel-note { font-size: 0.75rem; color: var(--text-muted); white-space: nowrap; }
+.events-panel-toolbar .events-search { flex: 0 1 220px; }
+.events-panel-open { display: inline-flex; align-items: center; gap: 4px; margin: 0 4px; font-size: 0.75rem; white-space: nowrap; }
+.ui-modal-hint { margin: 8px 0 0; font-size: 0.75rem; line-height: 1.45; color: var(--text-muted); }
 .ui-select {
   height: 32px; min-width: 190px; max-width: 260px; padding: 0 30px 0 10px;
   appearance: none; -webkit-appearance: none;

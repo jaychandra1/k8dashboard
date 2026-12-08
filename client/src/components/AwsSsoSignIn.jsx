@@ -4,7 +4,6 @@ import Button from './ui/Button';
 import { getJson, postJson, errorMessage } from '../lib/api';
 import { redactSensitive } from '../lib/redact';
 
-import Brand from './ui/Brand';
 // AWS IAM Identity Center sign-in, used by the "AWS session expired" dialog
 // and the AWS add-cluster wizard. The server (lib/aws-sso.mjs) runs the flow:
 //   browser (desktop app) — K8Board's own sign-in page opens in the system
@@ -235,10 +234,6 @@ export function SsoSignInPanel({
         </div>
         <div className="sso-wait-text" role="status" aria-live="polite">
           <strong>Finish signing in in your browser</strong>
-          <span>
-            Choose <b>Continue to AWS</b> on the page that opened, then approve the request. The browser windows close by
-            themselves and <Brand /> reconnects.
-          </span>
           {state.expiresAt && <Countdown expiresAt={state.expiresAt} prefix="Waiting · expires in" />}
         </div>
         <div className="sso-actions">

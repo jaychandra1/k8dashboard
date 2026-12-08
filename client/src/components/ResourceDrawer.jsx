@@ -129,6 +129,7 @@ export default function ResourceDrawer({
   onOpenLogs,
   onOpenTerminal,
   onOpenYaml,
+  onOpenEvents,
   onDelete,
   onScale,
   onRestart,
@@ -147,7 +148,9 @@ export default function ResourceDrawer({
   const headingRef = useRef(null);
   const opener = useRef(null);
   const close = useCallback(() => onClose?.(), [onClose]);
-  useClickOutside(drawerRef, close);
+  // A click outside closes the drawer — but not one in the dock under it:
+  // reading the logs it opened must not take the details away.
+  useClickOutside(drawerRef, close, true, '.bottom-panel');
 
   const name = resource?.name;
   const ns = resource?.namespace || (namespace && namespace !== 'all' ? namespace : '');
@@ -296,9 +299,12 @@ export default function ResourceDrawer({
         <div className="drawer-actions">
           {(isPod || kind === 'Deployment') && doLogs && <Button variant="ghost" iconOnly icon="logs" ariaLabel={`Logs for ${name}`} className="drawer-action-btn" onClick={doLogs} />}
           {isPod && doTerminal && <Button variant="ghost" iconOnly icon="terminal" ariaLabel={`Open terminal in ${name}`} className="drawer-action-btn" onClick={doTerminal} />}
-          {EVENT_KINDS.has(kind) && onNavigate && (resource.namespace || meta.namespace) && (
+          {/* Events open where logs, terminal and YAML do (the dock); a page without one goes to the Events page. */}
+          {EVENT_KINDS.has(kind) && (onOpenEvents || onNavigate) && (resource.namespace || meta.namespace) && (
             <Button variant="ghost" iconOnly icon="events" ariaLabel={`Events of ${name}`} title="Events" className="drawer-action-btn"
-              onClick={() => navigateVia(onNavigate, eventsLink(resource.namespace || meta.namespace, kind, name))} />
+              onClick={() => (onOpenEvents
+                ? onOpenEvents({ ...resource, namespace: resource.namespace || meta.namespace })
+                : navigateVia(onNavigate, eventsLink(resource.namespace || meta.namespace, kind, name)))} />
           )}
           {doYaml && <Button variant="ghost" iconOnly icon="configuration" ariaLabel={`Edit YAML of ${name}`} className="drawer-action-btn" onClick={doYaml} />}
           {doScale && <Button variant="ghost" iconOnly icon="scale" ariaLabel={`Scale ${name}`} className="drawer-action-btn" onClick={doScale} />}

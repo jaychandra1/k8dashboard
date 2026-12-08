@@ -145,13 +145,16 @@ Each row also has an always-visible **Actions** button (`⋯`). Actions availabl
 - **Details** — drawer with status, labels, annotations, containers, owner and cross-links (namespace → node → pod → owner are all links). Pods show live CPU/memory charts. ConfigMap data is shown; **Secret values are masked until you click Reveal** on a specific key, and can be copied.
 - **Logs** — per-container or merged streams, timestamps, regex/case-sensitive search with match navigation, tail size (200 / 1,000 / 5,000 / 20,000 lines), follow mode, download.
   Open them from the **logs icon** next to a pod's or deployment's name (or the row menu / details drawer). For a deployment, the **Pod** picker shows **All pods** — up to 10 replicas merged by time, each line prefixed with its pod — or one replica.
-  **Full screen** (the expand icon beside Follow, in the YAML and terminal toolbars, and at the right of the panel's tab strip) spreads the whole bottom panel over the content area — tab strip first, so you can switch between open logs, YAML and terminal tabs; the sidebar and top bar stay put. The same button (**Minimize**) or `Esc` puts it back. With a details drawer open, the panel sits beside the drawer.
+  **Full screen** (the expand icon beside Follow, in the YAML and terminal toolbars, and at the right of the panel's tab strip) spreads the whole bottom panel over the content area — tab strip first, so you can switch between open logs, YAML and terminal tabs; the sidebar and top bar stay put. The same button (**Minimize**) or `Esc` puts it back.
 - **Terminal** — a real TTY into the container (`kubectl exec -it`). The container needs a shell (distroless images will not work).
+- **Events** (the bell in the details drawer, or *View events* in the row menu) — what happened to this object lately, and to what it owns (a Deployment's ReplicaSets and Pods…): All / Warnings, a search, and **Open in Events** for the same events on the Events page.
 - **Edit YAML** — edit and apply. `⌘S` / `Ctrl+S` applies; you are asked to confirm because this writes to the cluster, and closing with unsaved changes asks first.
 - **Scale** — integer 0–10,000.
 - **Rollout restart**.
 - **Delete** — two-step confirmation; bulk deletes require typing `delete`.
 - **Port-forward** (Services) — forward a service port to `localhost` (ports 1–65,535; privileged ports warn). Active forwards are listed with a Stop button.
+
+**The dock.** Logs, terminals, YAML and events open as tabs in a panel at the bottom of the page, so several can be open at once. It spans the full width; a details drawer that is open stays above it, and working in the dock does not close the drawer. **Drag the dock's top edge** to make it taller or shorter (or focus the edge and use `↑` / `↓`; double-click or `Enter` returns to the default); the height is remembered. The expand icon at the right of the tab strip is full screen, and the × beside it closes every tab.
 
 Select several rows with the checkboxes to run **bulk Restart / Delete** from the bar that appears (both require confirmation).
 
@@ -172,7 +175,8 @@ Select several rows with the checkboxes to run **bulk Restart / Delete** from th
   The reports carry no product name or logo. A resource (Resources tab) gets a **configuration audit report** and a role (Roles tab) an **RBAC assessment report**: an executive summary with the overall risk, the resource's details, what to change for each failed check, a card for each critical and high one (every finding, the check's description and how to fix it), the full table and an appendix. An image gets a **vulnerability report**, below.
 
   The report always holds **every** finding, whatever the drawer is filtered to: an executive summary with the overall risk and the counts per severity, image details, recommended actions with the full package-upgrade list, a detail card for each critical and high CVE (description, CVSS score and vector, published date, references), the complete findings table, exposed secrets (where, never the value), what changed since the previous version, and an appendix on severity ratings and how the scan was done. Account IDs, IP addresses and internal host names are masked, as in the app; the image digest still identifies it exactly. The file is named after the image, e.g. `vulnerability-report_bo-backend_release-359_2026-11-05.pdf`.
-- **Events** — cluster or namespace events with links to the involved objects.
+- **Events** — cluster or namespace events with links to the involved objects. Title, count and every filter (namespace, workload, All / Warnings, search) are in one header row.
+- **Namespaces** — the cluster's namespaces. **Create** asks for a name and creates it. A row's menu has **Delete…**: two confirmations, the second with the namespace's name typed, because everything in the namespace goes with it; the namespace shows as *Terminating* until Kubernetes has emptied it. `default`, `kube-system`, `kube-public` and `kube-node-lease` cannot be deleted.
 
 ### 1.7 Keyboard shortcuts
 

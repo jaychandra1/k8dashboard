@@ -4,7 +4,7 @@
 // the parent's `onNavigate` so the shell can keep its own state in sync.
 //
 // `onNavigate` may be either the new `(view, params, query)` function from
-// App.jsx or the legacy `{ toNamespace, toNode, toResource, toPods }` object —
+// App.jsx or the legacy `{ toNamespace, toNode, toResource, toPods, toEvents }` object —
 // both are supported so nothing breaks while the shell is being rewritten.
 import { buildHash } from '../../hooks/useHashRoute';
 import { byKey } from '../../lib/kinds';
@@ -34,10 +34,13 @@ export const podsLink = (namespace, nameFilter) => ({
 });
 
 /** The Events page for one namespace. */
-export const eventsNsLink = (ns) => ({ view: 'events', params: [], query: { ns } });
+export const eventsNsLink = (ns) => ({ view: 'events', params: [], query: { ns }, legacy: (o) => o.toEvents?.(ns) });
 
 /** The Events page for one workload (or pod) and what it owns. */
-export const eventsLink = (namespace, kind, name) => ({ view: 'events', params: [], query: { ns: namespace, workload: `${kind}/${name}` } });
+export const eventsLink = (namespace, kind, name) => ({
+  view: 'events', params: [], query: { ns: namespace, workload: `${kind}/${name}` },
+  legacy: (o) => o.toEvents?.(namespace, `${kind}/${name}`),
+});
 
 export const hrefFor = (link) => buildHash(link.view, link.params, link.query);
 
