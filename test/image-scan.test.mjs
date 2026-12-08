@@ -91,13 +91,23 @@ describe('findings accepted on purpose (.trivyignore.yaml)', () => {
     assert.equal(/^misconfigurations:|^secrets:|^licenses:/m.test(ignores), false);
   });
 
-  test('CVE-2026-97054: accepted only in the two upstream binaries with no fixed release; kubelogin is rebuilt instead', () => {
-    const paths = entries.filter((e) => e.id === 'CVE-2026-97054').map((e) => e.paths[0]).sort();
-    assert.deepEqual(paths, ['usr/local/bin/kubectl', 'usr/local/bin/trivy']);
-    assert.equal(entries.some((e) => e.paths[0] === 'usr/local/bin/kubectl-oidc_login'), false, 'the binary built here is fixed, not excused');
+  test('CVE-2026-97054 (Go net/http) is fixed in all three Go binaries, not accepted', () => {
+    assert.equal(entries.some((e) => e.id === 'CVE-2026-97054'), false, 'no entry: every binary has a build with the fixed Go');
+    // kubectl v1.37.3 is built with Go 1.26.11 and Trivy 0.77.0 with Go 1.27.4;
+    // the releases before them were not. kubelogin is compiled here (GO_IMAGE).
+    const atLeast = (version, min) => {
+      const a = version.replace(/^v/, '').split('.').map(Number);
+      const b = min.split('.').map(Number);
+      for (let i = 0; i < 3; i++) if (a[i] !== b[i]) return a[i] > b[i];
+      return true;
+    };
+    assert.ok(atLeast(arg('KUBECTL_VERSION'), '1.37.3'), arg('KUBECTL_VERSION'));
+    assert.ok(atLeast(arg('TRIVY_VERSION'), '0.77.0'), arg('TRIVY_VERSION'));
+    // What is still accepted is in kubectl alone.
+    assert.deepEqual([...new Set(entries.map((e) => e.paths[0]))], ['usr/local/bin/kubectl']);
   });
 
-  test('the reason given for Trivy holds: K8Board only ever runs it as a one-shot client', () => {
+  test('what the accepted findings rely on holds: kubectl and Trivy only ever run as one-shot clients', () => {
     const scan = read('trivy-scan.js');
     assert.match(scan, /const args = \['image', '--quiet', '--format', 'json'/);
     assert.doesNotMatch(scan, /['"]server['"]|--listen|['"]client['"]/);

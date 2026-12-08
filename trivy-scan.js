@@ -34,7 +34,7 @@ const CACHE_DIR = path.join(os.homedir(), '.config', 'kubepilot', 'bin');
 const CACHED_TRIVY = path.join(CACHE_DIR, process.platform === 'win32' ? 'trivy.exe' : 'trivy');
 // Pinned release for auto-download. TRIVY_VERSION=x.y.z pins another one;
 // TRIVY_VERSION=latest opts in to asking GitHub for the newest release.
-export const TRIVY_VERSION = '0.76.2';
+export const TRIVY_VERSION = '0.77.0';
 const GITHUB_RELEASES = 'https://github.com/aquasecurity/trivy/releases/download';
 
 // Trivy otherwise sends anonymous usage data to Aqua Security and asks Aqua's

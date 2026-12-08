@@ -20,6 +20,7 @@
     "test": "node --test --experimental-test-coverage \"test/**/*.test.mjs\"",
     "test:client": "npm test --prefix client --if-present",
     "lint": "eslint .",
+    "audit:gate": "node scripts/audit-gate.mjs",
     "format": "prettier --check .",
     "format:write": "prettier --write .",
     "build": "npm run version:sync && cd client && npm run build",
@@ -56,7 +57,7 @@
     "express-rate-limit": "^8.7.3",
     "js-yaml": "^5.5.0",
     "node-pty": "^1.1.0",
-    "ws": "^8.22.1",
+    "ws": "^8.23.1",
     "zod": "^4.6.7"
   },
   "devDependencies": {

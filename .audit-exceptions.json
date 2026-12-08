@@ -1,0 +1,10 @@
+{
+  "about": "High advisories accepted on purpose in build tools, for scripts/audit-gate.mjs. Never for anything that ships with the app, never for a critical advisory. Each one says why and expires; prefer a fix.",
+  "exceptions": [
+    {
+      "package": "tar",
+      "reason": "Every fix is in tar 8, a rewrite with a different API. The only users of tar here are two build tools, node-gyp and electron-builder, and their newest releases (node-gyp 13.1.0, electron-builder 26.18.1) still require tar 7; with tar 8 forced on them node-gyp can no longer unpack the Node headers (checked 2026-12-08). The advisories need a hostile archive: node-gyp only unpacks the headers published on nodejs.org and electron-builder only unpacks its own tool bundles, each checked against a SHA-256 pinned in its code. tar is not installed with the app or in the Docker image. Remove this when both tools accept tar 8.0.2 or later.",
+      "expires": "2027-01-31"
+    }
+  ]
+}

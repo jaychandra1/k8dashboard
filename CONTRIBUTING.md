@@ -37,8 +37,14 @@ The HTTP tests start `server.js` as a child process on a free port with a fixed 
 WebSocket upgrade. Add a `test/*.test.mjs` for every behaviour you change; keep tests hermetic
 (temporary `HOME`, no network).
 
-CI also runs `npm audit --audit-level=high`, CodeQL, a Docker build + `/healthz` smoke test and a
-Trivy scan of the image (fails on CRITICAL).
+CI also runs the dependency audit (`npm run audit:gate`, and `-- --client`), CodeQL, a Docker build +
+`/healthz` smoke test and a Trivy scan of the image (fails on a fixable HIGH or CRITICAL).
+
+The dependency audit has two rules. An advisory of any severity in something that ships with the app
+(`npm audit --omit=dev`) fails. In build tools, a high or critical one fails, unless its package is
+listed in `.audit-exceptions.json` with the reason and an expiry date; a critical one can never be
+listed. Fix first (`npm audit fix`, a newer version, an `overrides` entry); an exception is only for a
+build tool whose fixed release its users cannot run yet.
 
 ## Project layout
 

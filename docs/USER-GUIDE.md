@@ -245,7 +245,7 @@ Imported contexts are merged into your kubeconfig. The existing file is **backed
 | `MCP_ALLOW_WRITE` | Initial default for MCP write tools | `0` |
 | `MCP_API_BASE`, `MCP_API_TOKEN` | Used by the stdio bridge | `http://127.0.0.1:3001`, token file |
 | `LOG_LEVEL` | `debug` `info` `warn` `error` | `info` |
-| `TRIVY_VERSION` | Pin or `latest` for on-demand Trivy download | `0.76.2` |
+| `TRIVY_VERSION` | Pin or `latest` for on-demand Trivy download | `0.77.0` |
 
 App data lives in `~/.config/kubepilot` (token, assistant config, scan cache). On Windows the desktop app encrypts the secrets it keeps there, the Azure sign-in (`azure-auth.json`) and the AI provider API key (`config.json`), with a per-user key protected by Windows DPAPI (`secret.key`); copied to another machine or account they cannot be opened, and you simply sign in again. AWS credentials stay in the standard `~/.aws` files, which the AWS CLI and SDK read directly. Logs are JSON lines on stdout; the request log never contains query strings, headers or tokens.
 
@@ -376,7 +376,7 @@ npm ci --prefix client
 | `npm run format` / `format:write` | Prettier check / write. |
 | `npm run build` | Syncs the version into all manifests, then builds the client into `client/dist`. |
 
-CI runs lint, both test suites, the build, `npm audit`, CodeQL, a Docker build with a smoke test, and a Trivy scan of the image on every pull request and push to `main`, on Linux, macOS and Windows.
+CI runs lint, both test suites, the build, the dependency audit (`npm run audit:gate`), CodeQL, a Docker build with a smoke test, and a Trivy scan of the image on every pull request and push to `main`, on Linux, macOS and Windows.
 
 ### 2.3 Where things live
 

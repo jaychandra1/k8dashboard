@@ -5,21 +5,23 @@
 # scripts/fetch-trivy.mjs and trivy-scan.js share TRIVY_VERSION with this
 # file; run.sh shares KUBECTL_VERSION).
 # ------------------------------------------------------------------
-# node:22-alpine — multi-arch index digest resolved 2026-09-21.
-ARG NODE_IMAGE=node:22-alpine@sha256:b6f26b36c8ff49624cfdac716b8ea1138d606df02586a77d364bb5536a634f85
+# node:22-alpine — multi-arch index digest resolved 2026-12-08: Node 22.23.5,
+# which has the security releases of 2026-10-20 and 2026-11-11 (the digest
+# before it was Node 22.23.2).
+ARG NODE_IMAGE=node:22-alpine@sha256:4e5e4d771c83a7427bf92fa7706b43a3bb0e0374ff2583319a4af2e46e05e694
 # golang:1.26.11-alpine — multi-arch index digest resolved 2026-11-19 (Go
 # 1.26.11 fixes CVE-2026-97054 in net/http). Only the kubelogin build stage
 # uses it; nothing from it reaches the runtime image except the compiled
 # binary, which carries this Go's standard library.
 ARG GO_IMAGE=golang:1.26.11-alpine@sha256:ecb67f987aa1a57794c91d19ade7ae0209f2f0f5496aaef9e6ae85ddf92d02ab
-ARG KUBECTL_VERSION=v1.37.2
+ARG KUBECTL_VERSION=v1.37.3
 ARG KUBELOGIN_VERSION=v1.36.4
 # Modules raised above what kubelogin ${KUBELOGIN_VERSION} pins, to their
 # fixed versions (go-jose: CVE-2026-116587; x/net: CVE-2026-78661,
 # CVE-2026-78669). Drop this, and go back to the release binary, once a
 # kubelogin release ships them.
 ARG KUBELOGIN_MODULE_FIXES="github.com/go-jose/go-jose/v4@v4.1.6 golang.org/x/net@v0.62.0"
-ARG TRIVY_VERSION=0.76.2
+ARG TRIVY_VERSION=0.77.0
 
 # ============================================================
 # Stage 1 — build the React/Vite frontend

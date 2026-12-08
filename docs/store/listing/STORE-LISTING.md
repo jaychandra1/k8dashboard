@@ -237,7 +237,7 @@ A quick test cluster on Windows: Docker Desktop > Settings > Kubernetes > Enable
 Features that need something extra:
 - Pod terminal and port-forward: kubectl on PATH.
 - AI assistant: an OpenAI-compatible endpoint the user configures in Preferences > AI Assistant.
-- Security Center image scanning: on first use, and only when the user starts a scan, K8Board downloads the open-source Trivy scanner (pinned version 0.76.2) from its official GitHub release and verifies its SHA-256 checksum before use. Trivy then downloads its public vulnerability database and pulls the images being scanned from their registries. Trivy's anonymous usage data and update checks are turned off.
+- Security Center image scanning: on first use, and only when the user starts a scan, K8Board downloads the open-source Trivy scanner (pinned version 0.77.0) from its official GitHub release and verifies its SHA-256 checksum before use. Trivy then downloads its public vulnerability database and pulls the images being scanned from their registries. Trivy's anonymous usage data and update checks are turned off.
 
 Updates: Help > Check for Updates asks the Microsoft Store's public catalog which version of K8Board is current (one request naming the app's Store ID; no user or device data) and offers to open K8Board's Microsoft Store page, which delivers updates. K8Board never downloads or installs anything itself.
 
